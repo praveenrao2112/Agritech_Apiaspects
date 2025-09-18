@@ -1,0 +1,230 @@
+openapi: 3.0.3
+info:
+  title: Agritech Vendor & Product API
+  description: APIs for Vendor registration and Product management in Agritech system (with validations).
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080/api
+
+paths:
+  /vendors/register:
+    post:
+      summary: Register a new vendor
+      description: Register vendor with business details
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Vendor'
+      responses:
+        '200':
+          description: Vendor registered successfully
+        '400':
+          description: Bad Request - Missing required fields
+        '422':
+          description: Validation Error
+
+  /vendors/{vendorId}:
+    get:
+      summary: Get vendor by ID
+      parameters:
+        - in: path
+          name: vendorId
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        '200':
+          description: Vendor found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vendor'
+        '404':
+          description: Vendor not found
+
+  /products/add:
+    post:
+      summary: Add a new product
+      description: Add product details for a vendor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+      responses:
+        '200':
+          description: Product added successfully
+        '400':
+          description: Bad Request - Missing required fields
+        '422':
+          description: Validation Error
+
+  /products/vendor/{vendorId}:
+    get:
+      summary: Get products by vendor
+      parameters:
+        - in: path
+          name: vendorId
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        '200':
+          description: List of products for vendor
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+        '404':
+          description: Vendor not found
+
+  /products/{productId}:
+    put:
+      summary: Update product
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+      responses:
+        '200':
+          description: Product updated successfully
+        '400':
+          description: Bad Request - Missing/Invalid fields
+        '404':
+          description: Product not found
+        '422':
+          description: Validation Error
+
+    delete:
+      summary: Delete product
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '204':
+          description: Product deleted successfully
+        '404':
+          description: Product not found
+
+components:
+  schemas:
+    Vendor:
+      type: object
+      required:
+        - businessName
+        - businessType
+        - licenseNo
+        - gstNumber
+        - bankDetails
+      properties:
+        vendorId:
+          type: string
+          example: "V001"
+        businessName:
+          type: string
+          minLength: 3
+          maxLength: 100
+          example: Green Farms
+        businessType:
+          type: string
+          enum: [dealer, distributor, manufacturer]
+          example: dealer
+        licenseNo:
+          type: string
+          minLength: 5
+          example: LIC12345
+        certifications:
+          type: string
+          example: Organic
+        gstNumber:
+          type: string
+          pattern: '^[0-9A-Z]{15}$'
+          example: 22AAAAA0000A1Z5
+        bankDetails:
+          type: string
+          example: HDFC Bank - 123456789
+        warehouseFacilities:
+          type: string
+          example: Hyderabad warehouse
+        logisticsTieUps:
+          type: string
+          example: DHL, FedEx
+        isActive:
+          type: boolean
+          default: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        commonId:
+          type: integer
+          example: 101
+
+    Product:
+      type: object
+      required:
+        - vendorId
+        - productName
+        - price
+        - stock
+        - unit
+      properties:
+        productId:
+          type: integer
+          example: 10
+        vendorId:
+          type: string
+          example: "V001"
+        updatedBy:
+          type: string
+          example: "V001"
+        productName:
+          type: string
+          minLength: 2
+          maxLength: 100
+          example: Fresh Tomatoes
+        description:
+          type: string
+          example: Organic farm-grown tomatoes
+        category:
+          type: string
+          example: Vegetables
+        price:
+          type: number
+          format: double
+          minimum: 0
+          example: 120.5
+        stock:
+          type: integer
+          minimum: 0
+          example: 500
+        unit:
+          type: string
+          enum: [kg, litre, packet]
+          example: kg
+        discount:
+          type: number
+          format: double
